@@ -290,13 +290,13 @@
         .result-review-item .correct-answer { color: #38a169; font-weight: 600; }
         .result-review-item .your-answer { color: #e53e3e; }
         
-        .dashboard {
+        .dashboard-container {
             border-top: 2px solid #e2e8f0;
             padding-top: 2rem;
             margin-top: 2rem;
             width: 100%;
         }
-        .dashboard h2 {
+        .dashboard-container h2 {
             font-size: 1.5rem;
             font-weight: 700;
             margin-top: 0;
@@ -417,7 +417,31 @@
             margin: 0.5rem 0;
             font-size: 1rem;
         }
-        
+
+        .guide-section {
+            background-color: #fff8e1;
+            border: 1px solid #ffe0b2;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        .guide-section h3 {
+            color: #e65100;
+            font-size: 1.2rem;
+            margin-top: 0;
+        }
+        .guide-section p, .guide-section li {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #5d4037;
+        }
+        .guide-section ol {
+            padding-left: 1.5rem;
+        }
+        .guide-section li strong {
+            color: #e65100;
+        }
+
         @media (min-width: 901px) {
             .main-content-container {
                 flex-direction: row;
@@ -427,7 +451,7 @@
             .flashcard-section {
                 width: 60%;
             }
-            .dashboard {
+            .dashboard-container {
                 width: 40%;
                 border-top: none;
                 border-left: 2px solid #e2e8f0;
@@ -737,6 +761,13 @@
                                 >
                                     Akkusativ
                                 </button>
+                                <button 
+                                    className={`case-btn ${userCase === 'Nominativ' ? 'case-btn-selected' : ''}`} 
+                                    onClick={() => setUserCase('Nominativ')}
+                                    disabled={result !== ""}
+                                >
+                                    Nominativ
+                                </button>
                             </div>
                             <button onClick={checkAnswer} className="test-submit-btn" disabled={result !== ""}>Submit</button>
                         </div>
@@ -789,7 +820,7 @@
             };
 
             const renderDashboard = () => (
-                <div className="dashboard">
+                <div className="dashboard-container">
                     <h2>Your Progress</h2>
                     <div className="dashboard-grid">
                         <div className="dashboard-card">
@@ -838,6 +869,21 @@
                             <li style={{ textAlign: 'center', color: '#718096' }}>No tests completed yet.</li>
                         )}
                     </ul>
+                </div>
+            );
+
+            const renderLearningGuide = () => (
+                <div className="guide-section">
+                    <h3>💡 Your Learning Strategy: Chunking and Context</h3>
+                    <p>Instead of trying to memorize all 54 verbs at once, focus on just **5 verbs at a time** from your "Frequent Errors" list. This is called **chunking**.</p>
+                    <ol>
+                        <li>Choose 5 verbs from your list of frequent errors.</li>
+                        <li>For each verb, **create a simple sentence**. For example: **`danken`** → `Ich danke dir **für** das Geschenk.`</li>
+                        <li>Say the sentences out loud. This helps your brain create a strong, lasting connection.</li>
+                        <li>Practice only these 5 verbs in **Flashcard Mode** until you can recall the preposition and case easily.</li>
+                        <li>Take a **Test** on just those 5 verbs to confirm you've got them.</li>
+                    </ol>
+                    <p>Once you've mastered a small group, add a few more! This focused approach will make learning feel much more achievable and rewarding. You can do it! ✨</p>
                 </div>
             );
 
@@ -898,7 +944,10 @@
                         <div className="flashcard-section">
                             {mainContent}
                         </div>
-                        {renderDashboard()}
+                        <div className="dashboard-side-container">
+                            {renderDashboard()}
+                            {renderLearningGuide()}
+                        </div>
                     </div>
 
                     {renderErrorDetailPopup()}
