@@ -1,774 +1,173 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>German Flashcards App</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f0f4f8;
-            color: #2d3748;
-            margin: 0;
-            padding: 2rem;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-        }
-        .app-container {
-            max-width: 1200px;
-            width: 100%;
-            background-color: #ffffff;
-            border-radius: 16px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
-            padding: 2rem;
-            box-sizing: border-box;
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 2rem;
-        }
-        .header {
-            grid-column: 1 / -1;
-            text-align: center;
-            margin-bottom: 1rem;
-            color: #2c7a7b;
-        }
-        .header h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin: 0;
-        }
-        .mode-selector {
-            grid-column: 1 / -1;
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-        .mode-btn {
-            padding: 0.75rem 2rem;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: 9999px;
-            cursor: pointer;
-            transition: all 0.2s ease-in-out;
-            border: 2px solid transparent;
-        }
-        .mode-btn-active {
-            background-color: #2c7a7b;
-            color: #fff;
-            border-color: #2c7a7b;
-        }
-        .mode-btn-inactive {
-            background-color: #e2e8f0;
-            color: #4a5568;
-            border-color: #e2e8f0;
-        }
-        .mode-btn-inactive:hover {
-            background-color: #cbd5e0;
-        }
-        
-        .flashcard-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .flashcard-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            margin-bottom: 1rem;
-        }
-        .shuffle-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: #4a5568;
-            transition: color 0.2s;
-            padding: 0;
-            font-size: 1.5rem;
-        }
-        .shuffle-btn:hover {
-            color: #2c7a7b;
-        }
-        
-        .flashcard-container {
-            perspective: 1000px;
-            position: relative;
-            height: 250px;
-            width: 100%;
-            max-width: 600px;
-        }
-        .card {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            transition: transform 0.6s;
-            transform-style: preserve-3d;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            border-radius: 12px;
-            cursor: pointer;
-        }
-        .card.flipped {
-            transform: rotateY(180deg);
-        }
-        .card-front, .card-back {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            border-radius: 12px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 2rem;
-            box-sizing: border-box;
-        }
-        .card-front {
-            background-color: #f7fafc;
-            border: 1px solid #e2e8f0;
-        }
-        .card-back {
-            background-color: #e6fffa;
-            border: 1px solid #b2f5ea;
-            transform: rotateY(180deg);
-        }
-        .card-verb {
-            font-size: 3rem;
-            font-weight: 800;
-            color: #1a202c;
-        }
-        .card-prep {
-            font-size: 1.75rem;
-            font-weight: 600;
-            margin-top: 1rem;
-            color: #2c7a7b;
-        }
-        .card-meaning {
-            font-size: 1.25rem;
-            color: #4a5568;
-            margin-top: 0.5rem;
-        }
-        .nav-buttons {
-            display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-top: 2rem;
-            width: 100%;
-        }
-        .nav-btn {
-            padding: 0.75rem 1.5rem;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: 8px;
-            cursor: pointer;
-            border: none;
-            background-color: #4c51bf;
-            color: #fff;
-            transition: background-color 0.2s;
-        }
-        .nav-btn:hover {
-            background-color: #434190;
-        }
-        .progress-bar-container {
-            height: 8px;
-            background-color: #e2e8f0;
-            border-radius: 4px;
-            margin-top: 2rem;
-            width: 100%;
-            overflow: hidden;
-        }
-        .progress-bar {
-            height: 100%;
-            background-color: #38b2ac;
-            transition: width 0.3s ease;
-        }
-        .test-content-container {
-            width: 100%;
-            min-height: 250px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-            box-sizing: border-box;
-            background-color: #f7fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        }
-        .test-input-container {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-            margin-top: 2rem;
-            width: 100%;
-            max-width: 500px;
-        }
-        .test-input {
-            padding: 0.75rem;
-            font-size: 1rem;
-            border: 2px solid #cbd5e0;
-            border-radius: 8px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .test-input:focus {
-            outline: none;
-            border-color: #4c51bf;
-        }
-        .case-options {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            width: 100%;
-        }
-        .case-btn {
-            padding: 0.5rem 1rem;
-            font-size: 0.9rem;
-            font-weight: 600;
-            border-radius: 9999px;
-            cursor: pointer;
-            border: 2px solid #a0aec0;
-            background-color: #f7fafc;
-        }
-        .case-btn-selected {
-            background-color: #3182ce;
-            color: #fff;
-            border-color: #3182ce;
-        }
-        .test-submit-btn {
-            padding: 0.75rem 1.5rem;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: 8px;
-            cursor: pointer;
-            border: none;
-            background-color: #38a169;
-            color: #fff;
-            transition: background-color 0.2s;
-            width: 100%;
-        }
-        .test-submit-btn:hover {
-            background-color: #2f855a;
-        }
-        .result-message {
-            margin-top: 1rem;
-            font-size: 1.25rem;
-            font-weight: 600;
-            text-align: center;
-        }
-        .result-correct {
-            color: #38a169;
-        }
-        .result-incorrect {
-            color: #e53e3e;
-        }
-        .result-review-item {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            padding: 1rem;
-            background-color: #f7fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            margin-bottom: 0.75rem;
-            width: 100%;
-        }
-        .result-review-item .verb { font-weight: bold; font-size: 1.1rem; margin-bottom: 0.5rem; }
-        .result-review-item .correct-answer { color: #38a169; font-weight: 600; }
-        .result-review-item .your-answer { color: #e53e3e; }
-        
-        .dashboard {
-            border-left: 2px solid #e2e8f0;
-            padding-left: 2rem;
-        }
-        .dashboard h2 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-top: 0;
-            margin-bottom: 1.5rem;
-            color: #2c7a7b;
-        }
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
-        }
-        .dashboard-card {
-            background-color: #e6fffa;
-            border: 1px solid #b2f5ea;
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            text-align: center;
-        }
-        .dashboard-card-title {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #4a5568;
-            margin-bottom: 0.5rem;
-        }
-        .dashboard-card-value {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #2c7a7b;
-        }
-        .dashboard-card-subtext {
-            font-size: 0.9rem;
-            color: #718096;
-            margin-top: 0.5rem;
-        }
-        .test-report-list {
-            list-style: none;
-            padding: 0;
-            margin-top: 1rem;
-        }
-        .test-report-list-item {
-            padding: 1rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            background-color: #f7fafc;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        .test-report-list-item:hover {
-            background-color: #edf2f7;
-        }
-        .test-report-summary {
-            font-weight: bold;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .test-report-summary-score {
-            color: #2c7a7b;
-        }
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 
-        @media (max-width: 900px) {
-            .app-container {
-                grid-template-columns: 1fr;
-            }
-            .dashboard {
-                border-left: none;
-                border-top: 2px solid #e2e8f0;
-                padding-left: 0;
-                padding-top: 2rem;
-                margin-top: 2rem;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div id="root"></div>
+const flashcards = [
+  { id: 1, verb: "anfangen", prep: "mit (+ Dativ)", meaning: "to start/begin" },
+  { id: 2, verb: "antworten", prep: "auf (+ Akkusativ)", meaning: "to answer" },
+  { id: 3, verb: "sich ärgern", prep: "über (+ Akkusativ)", meaning: "to get annoyed" },
+  { id: 4, verb: "aufhören", prep: "mit (+ Dativ)", meaning: "to stop/quit" },
+  { id: 5, verb: "aufpassen", prep: "auf (+ Akkusativ)", meaning: "to watch/out for" },
+  { id: 6, verb: "sich aufregen", prep: "über (+ Akkusativ)", meaning: "to get upset" },
+  { id: 7, verb: "ausgeben", prep: "für (+ Akkusativ)", meaning: "to spend (money)" },
+  { id: 8, verb: "sich bedanken", prep: "bei (+ Dativ)", meaning: "to thank someone" },
+  { id: 9, verb: "beneiden", prep: "um (+ Akkusativ)", meaning: "to envy" },
+  { id: 10, verb: "beschäftigen", prep: "mit (+ Dativ)", meaning: "to occupy oneself with" },
+  { id: 11, verb: "bestehen", prep: "aus (+ Dativ)", meaning: "to consist of" },
+  { id: 12, verb: "danken", prep: "für (+ Akkusativ)", meaning: "to thank for" },
+  { id: 13, verb: "denken", prep: "an (+ Akkusativ)", meaning: "to think of" },
+  { id: 14, verb: "sich eignen", prep: "für (+ Akkusativ)", meaning: "to be suitable for" },
+  { id: 15, verb: "einladen", prep: "zu (+ Dativ)", meaning: "to invite" },
+  { id: 16, verb: "sich entschuldigen", prep: "bei (+ Dativ)", meaning: "to apologize to" },
+  { id: 17, verb: "erfahren", prep: "von (+ Dativ)", meaning: "to learn about" },
+  { id: 18, verb: "sich erholen", prep: "von (+ Dativ)", meaning: "to recover from" },
+  { id: 19, verb: "sich erinnern", prep: "an (+ Akkusativ)", meaning: "to remember" },
+  { id: 20, verb: "erzählen", prep: "von (+ Dativ) / über (+ Akkusativ)", meaning: "to tell / talk about" },
+  { id: 21, verb: "fragen", prep: "nach (+ Dativ)", meaning: "to ask about" },
+  { id: 22, verb: "sich freuen", prep: "auf (+ Akkusativ)", meaning: "to look forward to" },
+  { id: 23, verb: "gehen", prep: "um (+ Akkusativ)", meaning: "to be about" },
+  { id: 24, verb: "gehören", prep: "zu (+ Dativ)", meaning: "to belong to" },
+  { id: 25, verb: "gelten", prep: "als (+ Nominativ)", meaning: "to be considered" },
+  { id: 26, verb: "glauben", prep: "an (+ Akkusativ)", meaning: "to believe in" },
+  { id: 27, verb: "gratulieren", prep: "zu (+ Dativ)", meaning: "to congratulate" },
+  { id: 28, verb: "helfen", prep: "bei (+ Dativ)", meaning: "to help with" },
+  { id: 29, verb: "hoffen", prep: "auf (+ Akkusativ)", meaning: "to hope for" },
+  { id: 30, verb: "hören", prep: "von (+ Dativ)", meaning: "to hear about" },
+  { id: 31, verb: "sich informieren", prep: "bei (+ Dativ)", meaning: "to get information from" },
+  { id: 32, verb: "sich interessieren", prep: "für (+ Akkusativ)", meaning: "to be interested in" },
+  { id: 33, verb: "sich kümmern", prep: "um (+ Akkusativ)", meaning: "to take care of" },
+  { id: 34, verb: "lachen", prep: "über (+ Akkusativ)", meaning: "to laugh about" },
+  { id: 35, verb: "passen", prep: "zu (+ Dativ)", meaning: "to fit / suit" },
+  { id: 36, verb: "protestieren", prep: "gegen (+ Akkusativ)", meaning: "to protest against" },
+  { id: 37, verb: "reden", prep: "über (+ Akkusativ)", meaning: "to talk about" },
+  { id: 38, verb: "schimpfen", prep: "auf / über (+ Akkusativ)", meaning: "to scold / complain about" },
+  { id: 39, verb: "schmecken", prep: "nach (+ Dativ)", meaning: "to taste like" },
+  { id: 40, verb: "schreiben", prep: "an (+ Akkusativ)", meaning: "to write to" },
+  { id: 41, verb: "sein", prep: "für / gegen (+ Akkusativ) / als (+ Nominativ)", meaning: "to be for / against / as" },
+  { id: 42, verb: "sprechen", prep: "mit (+ Dativ) / über (+ Akkusativ)", meaning: "to speak with / about" },
+  { id: 43, verb: "sterben", prep: "an (+ Dativ)", meaning: "to die of" },
+  { id: 44, verb: "streiten", prep: "mit (+ Dativ)", meaning: "to argue with" },
+  { id: 45, verb: "suchen", prep: "nach (+ Dativ)", meaning: "to search for" },
+  { id: 46, verb: "teilnehmen", prep: "an (+ Dativ)", meaning: "to participate in" },
+  { id: 47, verb: "telefonieren", prep: "mit (+ Dativ)", meaning: "to call / talk on phone with" },
+  { id: 48, verb: "sich treffen", prep: "mit (+ Dativ)", meaning: "to meet with" },
+  { id: 49, verb: "sich unterhalten", prep: "mit (+ Dativ) / über (+ Akkusativ)", meaning: "to converse with / about" },
+  { id: 50, verb: "sich verabreden", prep: "mit (+ Dativ)", meaning: "to arrange to meet" },
+  { id: 51, verb: "verstehen", prep: "von (+ Dativ)", meaning: "to understand about" },
+  { id: 52, verb: "verzichten", prep: "auf (+ Akkusativ)", meaning: "to give up / refrain from" },
+  { id: 53, verb: "warten", prep: "auf (+ Akkusativ)", meaning: "to wait for" },
+  { id: 54, verb: "wissen", prep: "von (+ Dativ)", meaning: "to know about" }
+];
 
-    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+export default function FlashcardApp() {
+  const [index, setIndex] = useState(0);
+  const [showBack, setShowBack] = useState(false);
+  const [mode, setMode] = useState("flashcard"); // flashcard | test
+  const [userCase, setUserCase] = useState("");
+  const [result, setResult] = useState("");
 
-    <script type="text/babel">
-        const flashcards = [
-            { id: 1, verb: "anfangen", prep: "mit", case: "Dativ", meaning: "to start/begin" },
-            { id: 2, verb: "antworten", prep: "auf", case: "Akkusativ", meaning: "to answer" },
-            { id: 3, verb: "sich ärgern", prep: "über", case: "Akkusativ", meaning: "to get annoyed" },
-            { id: 4, verb: "aufhören", prep: "mit", case: "Dativ", meaning: "to stop/quit" },
-            { id: 5, verb: "aufpassen", prep: "auf", case: "Akkusativ", meaning: "to watch/out for" },
-            { id: 6, verb: "sich aufregen", prep: "über", case: "Akkusativ", meaning: "to get upset" },
-            { id: 7, verb: "ausgeben", prep: "für", case: "Akkusativ", meaning: "to spend (money)" },
-            { id: 8, verb: "sich bedanken", prep: "bei", case: "Dativ", meaning: "to thank someone" },
-            { id: 9, verb: "beneiden", prep: "um", case: "Akkusativ", meaning: "to envy" },
-            { id: 10, verb: "beschäftigen", prep: "mit", case: "Dativ", meaning: "to occupy oneself with" },
-            { id: 11, verb: "bestehen", prep: "aus", case: "Dativ", meaning: "to consist of" },
-            { id: 12, verb: "danken", prep: "für", case: "Akkusativ", meaning: "to thank for" },
-            { id: 13, verb: "denken", prep: "an", case: "Akkusativ", meaning: "to think of" },
-            { id: 14, verb: "sich eignen", prep: "für", case: "Akkusativ", meaning: "to be suitable for" },
-            { id: 15, verb: "einladen", prep: "zu", case: "Dativ", meaning: "to invite" },
-            { id: 16, verb: "sich entschuldigen", prep: "bei", case: "Dativ", meaning: "to apologize to" },
-            { id: 17, verb: "erfahren", prep: "von", case: "Dativ", meaning: "to learn about" },
-            { id: 18, verb: "sich erholen", prep: "von", case: "Dativ", meaning: "to recover from" },
-            { id: 19, verb: "sich erinnern", prep: "an", case: "Akkusativ", meaning: "to remember" },
-            { id: 20, verb: "erzählen", prep: "von", case: "Dativ", meaning: "to tell / talk about" },
-            { id: 21, verb: "fragen", prep: "nach", case: "Dativ", meaning: "to ask about" },
-            { id: 22, verb: "sich freuen", prep: "auf", case: "Akkusativ", meaning: "to look forward to" },
-            { id: 23, verb: "gehen", prep: "um", case: "Akkusativ", meaning: "to be about" },
-            { id: 24, verb: "gehören", prep: "zu", case: "Dativ", meaning: "to belong to" },
-            { id: 25, verb: "gelten", prep: "als", case: "Nominativ", meaning: "to be considered" },
-            { id: 26, verb: "glauben", prep: "an", case: "Akkusativ", meaning: "to believe in" },
-            { id: 27, verb: "gratulieren", prep: "zu", case: "Dativ", meaning: "to congratulate" },
-            { id: 28, verb: "helfen", prep: "bei", case: "Dativ", meaning: "to help with" },
-            { id: 29, verb: "hoffen", prep: "auf", case: "Akkusativ", meaning: "to hope for" },
-            { id: 30, verb: "hören", prep: "von", case: "Dativ", meaning: "to hear about" },
-            { id: 31, verb: "sich informieren", prep: "bei", case: "Dativ", meaning: "to get information from" },
-            { id: 32, verb: "sich interessieren", prep: "für", case: "Akkusativ", meaning: "to be interested in" },
-            { id: 33, verb: "sich kümmern", prep: "um", case: "Akkusativ", meaning: "to take care of" },
-            { id: 34, verb: "lachen", prep: "über", case: "Akkusativ", meaning: "to laugh about" },
-            { id: 35, verb: "passen", prep: "zu", case: "Dativ", meaning: "to fit / suit" },
-            { id: 36, verb: "protestieren", prep: "gegen", case: "Akkusativ", meaning: "to protest against" },
-            { id: 37, verb: "reden", prep: "über", case: "Akkusativ", meaning: "to talk about" },
-            { id: 38, verb: "schimpfen", prep: "über", case: "Akkusativ", meaning: "to scold / complain about" },
-            { id: 39, verb: "schmecken", prep: "nach", case: "Dativ", meaning: "to taste like" },
-            { id: 40, verb: "schreiben", prep: "an", case: "Akkusativ", meaning: "to write to" },
-            { id: 41, verb: "sein", prep: "für / gegen", case: "Akkusativ", meaning: "to be for / against" },
-            { id: 42, verb: "sprechen", prep: "mit", case: "Dativ", meaning: "to speak with" },
-            { id: 43, verb: "sterben", prep: "an", case: "Dativ", meaning: "to die of" },
-            { id: 44, verb: "streiten", prep: "mit", case: "Dativ", meaning: "to argue with" },
-            { id: 45, verb: "suchen", prep: "nach", case: "Dativ", meaning: "to search for" },
-            { id: 46, verb: "teilnehmen", prep: "an", case: "Dativ", meaning: "to participate in" },
-            { id: 47, verb: "telefonieren", prep: "mit", case: "Dativ", meaning: "to call / talk on phone with" },
-            { id: 48, verb: "sich treffen", prep: "mit", case: "Dativ", meaning: "to meet with" },
-            { id: 49, verb: "sich unterhalten", prep: "mit", case: "Dativ", meaning: "to converse with" },
-            { id: 50, verb: "sich verabreden", prep: "mit", case: "Dativ", meaning: "to arrange to meet" },
-            { id: 51, verb: "verstehen", prep: "von", case: "Dativ", meaning: "to understand about" },
-            { id: 52, verb: "verzichten", prep: "auf", case: "Akkusativ", meaning: "to give up / refrain from" },
-            { id: 53, verb: "warten", prep: "auf", case: "Akkusativ", meaning: "to wait for" },
-            { id: 54, verb: "wissen", prep: "von", case: "Dativ", meaning: "to know about" }
-        ];
+  const nextCard = () => {
+    setShowBack(false);
+    setIndex((prev) => (prev + 1) % flashcards.length);
+    setUserCase("");
+    setResult("");
+  };
 
-        const shuffleArray = (array) => {
-            const shuffled = [...array];
-            for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-            }
-            return shuffled;
-        };
+  const prevCard = () => {
+    setShowBack(false);
+    setIndex((prev) => (prev - 1 + flashcards.length) % flashcards.length);
+    setUserCase("");
+    setResult("");
+  };
 
-        const { useState, useEffect } = React;
+  const flipCard = () => setShowBack(!showBack);
 
-        const FlashcardApp = () => {
-            const [mode, setMode] = useState("flashcards");
-            const [shuffledCards, setShuffledCards] = useState(() => shuffleArray([...flashcards]));
-            const [cardIndex, setCardIndex] = useState(0);
-            const [isFlipped, setIsFlipped] = useState(false);
-            const [userPrep, setUserPrep] = useState("");
-            const [userCase, setUserCase] = useState("");
-            const [result, setResult] = useState("");
-            const [score, setScore] = useState(0);
-            const [incorrectAnswers, setIncorrectAnswers] = useState([]);
-            const [stats, setStats] = useState(() => {
-                try {
-                    const savedStats = JSON.parse(localStorage.getItem('flashcardStats')) || {};
-                    return {
-                        bestScore: savedStats.bestScore || 0,
-                        bestScoreDate: savedStats.bestScoreDate || null,
-                        verbsReviewed: savedStats.verbsReviewed || 0,
-                        testsTaken: savedStats.testsTaken || 0,
-                        testHistory: savedStats.testHistory || [],
-                    };
-                } catch (e) {
-                    console.error("Failed to load stats from local storage", e);
-                    return {
-                        bestScore: 0,
-                        bestScoreDate: null,
-                        verbsReviewed: 0,
-                        testsTaken: 0,
-                        testHistory: [],
-                    };
-                }
-            });
+  const currentCard = flashcards[index];
 
-            useEffect(() => {
-                localStorage.setItem('flashcardStats', JSON.stringify(stats));
-            }, [stats]);
+  const checkAnswer = () => {
+    if (!userCase) return;
+    if (currentCard.prep.includes(userCase)) {
+      setResult("✅ Correct!");
+    } else {
+      setResult(`❌ Wrong! Answer: ${currentCard.prep}`);
+    }
+  };
 
-            const currentCard = shuffledCards[cardIndex];
+  return (
+    <div style={{ maxWidth: 700, margin: "2rem auto", padding: "1rem" }}>
+      <h1 style={{ textAlign: "center", color: "#2c7a7b" }}>🇩🇪 German Flashcards B1.1</h1>
 
-            const handleShuffle = () => {
-                setShuffledCards(shuffleArray([...flashcards]));
-                setCardIndex(0);
-                setIsFlipped(false);
-            };
+      <div style={{ display: "flex", justifyContent: "center", gap: "0.5rem", margin: "1rem 0" }}>
+        <Button onClick={() => setMode("flashcard")} variant={mode === "flashcard" ? "default" : "outline"}>Flashcards</Button>
+        <Button onClick={() => setMode("test")} variant={mode === "test" ? "default" : "outline"}>Test</Button>
+      </div>
 
-            const nextCard = () => {
-                setIsFlipped(false);
-                setCardIndex((prev) => (prev + 1) % shuffledCards.length);
-                if (mode === 'flashcards') {
-                    setStats(prev => ({ ...prev, verbsReviewed: prev.verbsReviewed + 1 }));
-                }
-            };
-
-            const prevCard = () => {
-                setIsFlipped(false);
-                setCardIndex((prev) => (prev - 1 + shuffledCards.length) % shuffledCards.length);
-                if (mode === 'flashcards') {
-                    setStats(prev => ({ ...prev, verbsReviewed: prev.verbsReviewed + 1 }));
-                }
-            };
-
-            const flipCard = () => setIsFlipped(prev => !prev);
-
-            const checkAnswer = () => {
-                const sanitizedUserPrep = userPrep.toLowerCase().trim();
-                const correctPreps = currentCard.prep.toLowerCase().trim().split('/').map(p => p.trim());
-                
-                const prepCorrect = correctPreps.includes(sanitizedUserPrep);
-                const caseCorrect = userCase === currentCard.case;
-                let isCorrect = prepCorrect && caseCorrect;
-
-                if (isCorrect) {
-                    setResult("correct");
-                    setScore(prev => prev + 1);
-                    setTimeout(nextTestCard, 1000);
-                } else {
-                    setResult("incorrect");
-                    setIncorrectAnswers(prev => [...prev, { ...currentCard, userPrep, userCase }]);
-                    setTimeout(nextTestCard, 2000);
-                }
-            };
-
-            const nextTestCard = () => {
-                setUserPrep("");
-                setUserCase("");
-                setResult("");
-                
-                if (cardIndex >= shuffledCards.length - 1) {
-                    const newTestReport = {
-                        date: new Date().toISOString(),
-                        score: score + (result === 'correct' ? 1 : 0),
-                        total: shuffledCards.length,
-                        incorrectAnswers: incorrectAnswers
-                    };
-
-                    if (result === 'incorrect') {
-                        newTestReport.incorrectAnswers.push({ ...currentCard, userPrep, userCase });
-                    }
-
-                    setStats(prev => {
-                        const newTestsTaken = prev.testsTaken + 1;
-                        const newBestScore = Math.max(prev.bestScore, newTestReport.score);
-                        const newBestScoreDate = (newBestScore > prev.bestScore) ? new Date().toLocaleDateString() : prev.bestScoreDate;
-                        const newTestHistory = [...prev.testHistory, newTestReport];
-                        return { ...prev, testsTaken: newTestsTaken, bestScore: newBestScore, bestScoreDate: newBestScoreDate, testHistory: newTestHistory };
-                    });
-                    setMode("results");
-                } else {
-                    setCardIndex(prev => prev + 1);
-                }
-            };
-
-            const handleKeyDown = (e) => {
-                if (mode === "test" && e.key === "Enter") {
-                    checkAnswer();
-                }
-            };
-
-            const resetTest = () => {
-                setShuffledCards(shuffleArray([...flashcards]));
-                setCardIndex(0);
-                setScore(0);
-                setIncorrectAnswers([]);
-                setUserPrep("");
-                setUserCase("");
-                setResult("");
-                setMode("test");
-            };
-
-            const renderFlashcards = () => (
+      {mode === "flashcard" && (
+        <>
+          <div style={{ display: "flex", justifyContent: "center", gap: "0.5rem", margin: "1rem 0", flexWrap: "wrap" }}>
+            <Button onClick={prevCard}>Previous</Button>
+            <Button onClick={flipCard}>Flip</Button>
+            <Button onClick={nextCard}>Next</Button>
+          </div>
+          <Card style={{ cursor: "pointer" }} onClick={flipCard}>
+            <CardContent>
+              <div style={{ textAlign: "center", fontSize: "2rem", fontWeight: "bold", color: "#1a202c" }}>{currentCard.verb}</div>
+              {showBack && (
                 <>
-                    <div className="flashcard-header">
-                        <span style={{width: '24px'}}></span>
-                        <h2 style={{ fontSize: '1.5rem', margin: 0 }}>Flashcard Mode</h2>
-                        <button className="shuffle-btn" onClick={handleShuffle} title="Shuffle Cards">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M16 18l-6 6-6-6"></path>
-                                <path d="M12 21V3"></path>
-                                <path d="M8 6l4-4 4 4"></path>
-                                <path d="M12 3v18"></path>
-                            </svg>
-                        </button>
-                    </div>
-                    <div className="flashcard-container" onClick={flipCard}>
-                        <div className={`card ${isFlipped ? "flipped" : ""}`}>
-                            <div className="card-front">
-                                <div className="card-verb">{currentCard.verb}</div>
-                            </div>
-                            <div className="card-back">
-                                <div className="card-prep">
-                                    {currentCard.prep} (+ {currentCard.case})
-                                </div>
-                                <div className="card-meaning">{currentCard.meaning}</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="nav-buttons">
-                        <button className="nav-btn" onClick={prevCard}>Previous</button>
-                        <button className="nav-btn" onClick={flipCard}>Flip</button>
-                        <button className="nav-btn" onClick={nextCard}>Next</button>
-                    </div>
-                    <div className="progress-bar-container">
-                        <div className="progress-bar" style={{ width: `${((cardIndex + 1) / flashcards.length) * 100}%` }}></div>
-                    </div>
+                  <div style={{ textAlign: "center", marginTop: "1rem", fontSize: "1.2rem", color: "#2f855a" }}>{currentCard.prep}</div>
+                  <div style={{ textAlign: "center", marginTop: "0.5rem", fontSize: "1rem", color: "#276749" }}>{currentCard.meaning}</div>
                 </>
-            );
+              )}
+            </CardContent>
+          </Card>
+          <Progress value={((index + 1) / flashcards.length) * 100} style={{ marginTop: "1rem" }} />
+        </>
+      )}
 
-            const renderTest = () => (
-                <>
-                    <h2 style={{ fontSize: '1.5rem', margin: '0 0 1rem' }}>Test Mode</h2>
-                    <div className="test-content-container">
-                        <p style={{ marginBottom: '1rem', fontSize: '1.1rem' }}>Question {cardIndex + 1} of {shuffledCards.length}</p>
-                        <h2 className="card-verb" style={{ fontSize: '2rem', marginBottom: '1.5rem' }}>
-                            {currentCard.verb}
-                        </h2>
-                        <div className="test-input-container">
-                            <input
-                                type="text"
-                                placeholder="Preposition (e.g., auf)"
-                                value={userPrep}
-                                onChange={(e) => setUserPrep(e.target.value)}
-                                onKeyDown={handleKeyDown}
-                                className="test-input"
-                                disabled={result !== ""}
-                            />
-                            <div className="case-options">
-                                <button 
-                                    className={`case-btn ${userCase === 'Dativ' ? 'case-btn-selected' : ''}`} 
-                                    onClick={() => setUserCase('Dativ')}
-                                    disabled={result !== ""}
-                                >
-                                    Dativ
-                                </button>
-                                <button 
-                                    className={`case-btn ${userCase === 'Akkusativ' ? 'case-btn-selected' : ''}`} 
-                                    onClick={() => setUserCase('Akkusativ')}
-                                    disabled={result !== ""}
-                                >
-                                    Akkusativ
-                                </button>
-                            </div>
-                            <button onClick={checkAnswer} className="test-submit-btn" disabled={result !== ""}>Submit</button>
-                        </div>
-                        {result && (
-                            <div className={`result-message ${result === "correct" ? "result-correct" : "result-incorrect"}`}>
-                                {result === "correct" ? (
-                                    "Correct! Great job."
-                                ) : (
-                                    `Incorrect. The correct answer is: ${currentCard.prep} (+ ${currentCard.case})`
-                                )}
-                            </div>
-                        )}
-                    </div>
-                    <div className="progress-bar-container">
-                        <div className="progress-bar" style={{ width: `${((cardIndex) / shuffledCards.length) * 100}%` }}></div>
-                    </div>
-                </>
-            );
-
-            const renderResults = () => {
-                const latestReport = stats.testHistory[stats.testHistory.length - 1];
-                if (!latestReport) return null;
-
-                return (
-                    <>
-                        <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', textAlign: 'center', marginBottom: '1rem', color: '#2c7a7b' }}>Test Complete!</h2>
-                        <div style={{ textAlign: 'center', fontSize: '1.5rem', marginBottom: '1.5rem' }}>
-                            Your Score: <strong style={{ color: '#2c7a7b' }}>{latestReport.score} / {latestReport.total}</strong>
-                        </div>
-
-                        {latestReport.incorrectAnswers.length > 0 && (
-                            <div>
-                                <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', borderBottom: '2px solid #cbd5e0', paddingBottom: '0.5rem' }}>Review Incorrect Answers:</h3>
-                                <ul style={{ listStyle: 'none', padding: 0, width: '100%' }}>
-                                    {latestReport.incorrectAnswers.map((card, idx) => (
-                                        <li key={idx} className="result-review-item">
-                                            <div className="verb">{card.verb}</div>
-                                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', textAlign: 'right' }}>
-                                                <span className="your-answer" style={{ marginBottom: '0.25rem' }}>Your Answer: {card.userPrep} (+ {card.userCase})</span>
-                                                <span className="correct-answer">Correct: {card.prep} (+ {card.case})</span>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-                        <button className="nav-btn" onClick={resetTest} style={{ width: '100%', marginTop: '2rem' }}>Take Another Test</button>
-                    </>
-                );
-            };
-
-            const renderDashboard = () => (
-                <div className="dashboard">
-                    <h2>Your Progress</h2>
-                    <div className="dashboard-grid">
-                        <div className="dashboard-card">
-                            <div className="dashboard-card-title">Flashcards Reviewed</div>
-                            <div className="dashboard-card-value">{stats.verbsReviewed}</div>
-                        </div>
-                        <div className="dashboard-card">
-                            <div className="dashboard-card-title">Tests Taken</div>
-                            <div className="dashboard-card-value">{stats.testsTaken}</div>
-                        </div>
-                        <div className="dashboard-card">
-                            <div className="dashboard-card-title">Best Score</div>
-                            <div className="dashboard-card-value">{stats.bestScore} / {flashcards.length}</div>
-                            {stats.bestScoreDate && <div className="dashboard-card-subtext">on {stats.bestScoreDate}</div>}
-                        </div>
-                    </div>
-
-                    <h3 style={{ fontSize: '1.2rem', marginTop: '2rem', borderBottom: '2px solid #cbd5e0', paddingBottom: '0.5rem' }}>Past Tests</h3>
-                    <ul className="test-report-list">
-                        {stats.testHistory.slice().reverse().map((report, index) => (
-                            <li key={index} className="test-report-list-item">
-                                <div className="test-report-summary">
-                                    <span>Test {stats.testHistory.length - index}</span>
-                                    <span className="test-report-summary-score">{report.score} / {report.total}</span>
-                                </div>
-                                <div style={{ fontSize: '0.9rem', color: '#718096', marginTop: '0.5rem' }}>
-                                    {new Date(report.date).toLocaleString()}
-                                </div>
-                            </li>
-                        ))}
-                        {stats.testHistory.length === 0 && (
-                            <li style={{ textAlign: 'center', color: '#718096' }}>No tests completed yet.</li>
-                        )}
-                    </ul>
-                </div>
-            );
-
-            let mainContent;
-            if (mode === "flashcards") {
-                mainContent = renderFlashcards();
-            } else if (mode === "test") {
-                mainContent = renderTest();
-            } else if (mode === "results") {
-                mainContent = renderResults();
-            }
-
-            return (
-                <div className="app-container">
-                    <header className="header">
-                        <h1>🇩🇪 German Flashcards B1.1</h1>
-                    </header>
-                    
-                    <div className="mode-selector">
-                        <button 
-                            className={`mode-btn ${mode === "flashcards" ? "mode-btn-active" : "mode-btn-inactive"}`} 
-                            onClick={() => { setMode("flashcards"); setCardIndex(0); }}
-                        >
-                            Flashcards
-                        </button>
-                        <button 
-                            className={`mode-btn ${mode === "test" ? "mode-btn-active" : "mode-btn-inactive"}`} 
-                            onClick={() => setMode("test")}
-                        >
-                            Test Mode
-                        </button>
-                    </div>
-                    
-                    <div className="flashcard-section">
-                        {mainContent}
-                    </div>
-
-                    {renderDashboard()}
-                </div>
-            );
-        };
-
-        ReactDOM.render(<FlashcardApp />, document.getElementById("root"));
-    </script>
-</body>
-</html>
+      {mode === "test" && (
+        <>
+          <Card>
+            <CardContent>
+              <div style={{ textAlign: "center", fontSize: "1.5rem", fontWeight: "bold", color: "#1a202c" }}>{currentCard.verb}</div>
+              <div style={{ marginTop: "1rem", display: "flex", justifyContent: "center", gap: "0.5rem" }}>
+                <Button
+                  variant={userCase === "Dativ" ? "default" : "outline"}
+                  onClick={() => setUserCase("Dativ")}
+                  disabled={!!result}
+                >
+                  Dativ
+                </Button>
+                <Button
+                  variant={userCase === "Akkusativ" ? "default" : "outline"}
+                  onClick={() => setUserCase("Akkusativ")}
+                  disabled={!!result}
+                >
+                  Akkusativ
+                </Button>
+                <Button
+                  variant={userCase === "Nominativ" ? "default" : "outline"}
+                  onClick={() => setUserCase("Nominativ")}
+                  disabled={!!result}
+                >
+                  Nominativ
+                </Button>
+              </div>
+              <div style={{ textAlign: "center", marginTop: "1rem" }}>
+                <Button onClick={checkAnswer} disabled={!userCase || !!result}>Check</Button>
+              </div>
+              {result && (
+                <div style={{ textAlign: "center", marginTop: "1rem", fontSize: "1.2rem" }}>{result}</div>
+              )}
+            </CardContent>
+          </Card>
+          <div style={{ display: "flex", justifyContent: "center", gap: "0.5rem", marginTop: "1rem" }}>
+            <Button onClick={prevCard}>Previous</Button>
+            <Button onClick={nextCard}>Next</Button>
+          </div>
+          <Progress value={((index + 1) / flashcards.length) * 100} style={{ marginTop: "1rem" }} />
+        </>
+      )}
+    </div>
+  );
+}
